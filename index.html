@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Joker's Jewels — Demo</title>
+<style>
+:root{--bg:#160326;--panel:#351052;--gold:#ffd34f;--pink:#ff55dc;--line:#a94bd2}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;color:#fff;font-family:system-ui,Arial,sans-serif;background:radial-gradient(circle at 50% 25%,#642080 0,#26083d 42%,#100018 100%);display:flex;justify-content:center;padding:14px}
+.game{width:min(100%,520px);border:2px solid #b95be0;border-radius:18px;overflow:hidden;background:linear-gradient(#4a1267,#210735 45%,#12021d);box-shadow:0 0 28px #e34aff55}
+header{text-align:center;padding:12px 10px 6px;background:linear-gradient(90deg,#29073e,#681c83,#29073e);border-bottom:2px solid #b85be0}
+h1{margin:0;color:#ff72e8;font-family:Georgia,serif;font-style:italic;font-size:clamp(30px,8vw,46px);text-shadow:0 2px 0 #7b176e,0 0 12px #ff4cda}
+.subtitle{color:#ffd64d;font-weight:900;letter-spacing:2px}
+.paytable{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:9px;background:#26083a}
+.pay{background:linear-gradient(135deg,#4b1b68,#2c0b45);border:1px solid #9e49bd;border-radius:8px;padding:6px 4px;text-align:center;font-size:11px;color:#ffe45e;line-height:1.35}
+.pay .sym{display:block;font-size:25px;margin-bottom:2px}.pay b{color:#fff}
+.note{text-align:center;color:#ffdb56;font-size:10px;font-weight:800;padding:5px 8px 10px}
+.reels{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;padding:7px;background:linear-gradient(#16021f,#6a267a,#16021f);border-top:3px solid #d58bf0;border-bottom:3px solid #d58bf0}
+.reel{display:grid;grid-template-rows:repeat(3,1fr);gap:3px;min-width:0}
+.cell{height:clamp(76px,19vw,96px);display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,#742a91,#310d4b);border:1px solid #8f42ac;border-radius:6px;font-size:clamp(34px,9vw,48px);text-shadow:0 3px 5px #000;transition:filter .15s}
+.cell.win{outline:3px solid var(--gold);filter:brightness(1.5);box-shadow:0 0 15px var(--gold)}
+.winbar{text-align:center;padding:10px 5px;color:#ffce49;font-size:clamp(19px,5vw,27px);font-weight:1000;text-shadow:0 2px #5a1b13}
+.winbar strong{color:white}
+.controls{display:flex;justify-content:center;align-items:center;gap:15px;padding:10px}
+button{border:1px solid #c77be4;color:#fff;background:linear-gradient(#591779,#26083e);border-radius:50%;width:53px;height:53px;font-size:27px;font-weight:900;cursor:pointer;box-shadow:0 3px 0 #100019}
+button:active{transform:translateY(2px);box-shadow:0 1px 0 #100019}
+button:disabled{opacity:.5;cursor:wait}
+#spin{width:86px;height:86px;font-size:43px;background:radial-gradient(circle at 35% 25%,#9b40c0,#3a0b58 70%);border:3px solid #d58bf0}
+.status{text-align:center;min-height:28px;color:#ffe26b;font-weight:800;padding:0 10px 8px}
+.stats{display:flex;justify-content:space-around;gap:8px;padding:12px 8px;background:#160322;border-top:1px solid #73358b;font-size:13px;flex-wrap:wrap}
+.stats b{color:#ffd64d}.hint{text-align:center;color:#cda9da;font-size:10px;padding:8px}
+@media(max-width:360px){.pay{font-size:9px}.controls{gap:9px}.cell{height:68px}}
+</style>
+</head>
+<body>
+<main class="game">
+<header><h1>Joker's Jewels</h1><div class="subtitle">DEMO · CRÉDITOS VIRTUALES</div></header>
+<section class="paytable" id="paytable"></section>
+<div class="note">PAGOS DE IZQUIERDA A DERECHA · BONUS EN CUALQUIER POSICIÓN</div>
+<section class="reels" id="reels" aria-label="Tragamonedas de cinco rodillos y tres filas"></section>
+<div class="winbar">GANANCIA <strong id="win">0,00 ARS</strong></div>
+<div class="controls"><button id="minus" aria-label="Bajar apuesta">−</button><button id="spin" aria-label="Girar">⟳</button><button id="plus" aria-label="Subir apuesta">+</button></div>
+<div class="status" id="status">¡Buena suerte!</div>
+<div class="stats"><span>CRÉDITO <b id="balance">10.000,00 ARS</b></span><span>APUESTA <b id="bet">500,00 ARS</b></span></div>
+<div class="hint">Juego demostrativo sin dinero real ni premios canjeables.</div>
+</main>
+<script>
+const symbols=[
+{id:'joker',icon:'🤡',name:'Joker',p:[10000000,100000000,500000000]},
+{id:'crown',icon:'👑',name:'Bonus',p:[5000000,25000000,125000000]},
+{id:'guitar',icon:'🎸',name:'Guitarra',p:[5000000,20000000,100000000]},
+{id:'glasses',icon:'🥂',name:'Copas',p:[5000000,20000000,100000000]},
+{id:'boots',icon:'👢',name:'Botas',p:[2000000,5000000,20000000]},
+{id:'ruby',icon:'💎',name:'Rubí',p:[2000000,5000000,20000000]},
+{id:'aqua',icon:'🔷',name:'Joya celeste',p:[2000000,4000000,20000000]},
+{id:'orb',icon:'🔮',name:'Esfera azul',p:[500000,2000000,20000000]}];
+const money=n=>n.toLocaleString('es-AR',{minimumFractionDigits:2,maximumFractionDigits:2})+' ARS';
+let balance=10000,bet=500,busy=false,spinCount=0;
+const BASE_BET=500;
+const paytable=document.querySelector('#paytable'),reels=document.querySelector('#reels');
+function scaledPrize(symbol,matches){return Math.round(symbol.p[matches-3]*(bet/BASE_BET))}
+function drawPaytable(){paytable.innerHTML='';symbols.forEach(s=>{let d=document.createElement('div');d.className='pay';d.innerHTML=`<span class="sym">${s.icon}</span><b>${s.name}</b><br>5 · ${money(scaledPrize(s,5))}<br>4 · ${money(scaledPrize(s,4))}<br>3 · ${money(scaledPrize(s,3))}`;paytable.append(d)})}
+symbols.forEach(()=>{});drawPaytable();
+let grid=[];for(let c=0;c<5;c++){let reel=document.createElement('div');reel.className='reel';grid[c]=[];for(let r=0;r<3;r++){let cell=document.createElement('div');cell.className='cell';cell.textContent='💎';reel.append(cell);grid[c][r]=cell}reels.append(reel)}
+function update(){document.querySelector('#balance').textContent=money(balance);document.querySelector('#bet').textContent=money(bet);drawPaytable()}
+function randomSymbol(){return symbols[Math.floor(Math.random()*symbols.length)]}
+function spin(){if(busy)return;if(balance<bet){document.querySelector('#status').textContent='Crédito insuficiente. Bajá la apuesta.';return}
+busy=true;balance-=bet;spinCount++;update();document.querySelector('#spin').disabled=true;document.querySelector('#status').textContent='Girando…';document.querySelector('#win').textContent=money(0);
+for(let c=0;c<5;c++)for(let r=0;r<3;r++)grid[c][r].classList.remove('win');
+let ticks=0;const timer=setInterval(()=>{for(let c=0;c<5;c++)for(let r=0;r<3;r++)grid[c][r].textContent=randomSymbol().icon;ticks++;if(ticks>=12){clearInterval(timer);finish(spinCount%3===0)}},75)}
+function finish(forceWin){let total=0,winning=[];if(forceWin){const chosen=symbols[Math.floor(Math.random()*symbols.length)];const matches=3+Math.floor(Math.random()*3);const row=Math.floor(Math.random()*3);for(let c=0;c<matches;c++)grid[c][row].textContent=chosen.icon}
+for(let r=0;r<3;r++){let first=grid[0][r].textContent,match=symbols.find(s=>s.icon===first);let count=1;for(let c=1;c<5;c++){if(grid[c][r].textContent===first)count++;else break}if(count>=3){total+=scaledPrize(match,count);for(let c=0;c<count;c++)winning.push(grid[c][r])}}
+let bonus=0;for(let c=0;c<5;c++)for(let r=0;r<3;r++)if(grid[c][r].textContent==='👑')bonus++;if(bonus>=3){let b=symbols.find(s=>s.id==='crown');total+=scaledPrize(b,Math.min(bonus,5))}
+winning.forEach(x=>x.classList.add('win'));balance+=total;document.querySelector('#win').textContent=money(total);document.querySelector('#status').textContent=total>0?(forceWin?'¡Premio garantizado del tercer giro! 🎉':'¡Ganaste! ✨'):'Sin premio en este giro. El próximo premio garantizado llega en '+(3-spinCount%3)+' giro(s).';update();busy=false;document.querySelector('#spin').disabled=false}
+document.querySelector('#spin').addEventListener('click',spin);
+document.querySelector('#minus').addEventListener('click',()=>{if(!busy){bet=Math.max(500,bet-500);update()}});
+document.querySelector('#plus').addEventListener('click',()=>{if(!busy){bet=Math.min(10000,bet+500);update()}});
+update();
+</script>
+</body></html>
